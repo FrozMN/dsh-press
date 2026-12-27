@@ -1,6 +1,6 @@
 {
   "name": "dsh-press",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "dsh-PreSS: sync DeepSeek Harness plugin sets across devices with sync codes or an encrypted relay.",
   "exports": {
@@ -17,7 +17,8 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "dsh": {
     "bundle": {
@@ -34,10 +35,11 @@
   },
   "engines": {
     "node": ">=20",
-    "dsh": "^0.3.0-rc.2"
+    "dsh": "^0.3.0-rc.2 || ^0.4.0-rc.1"
   },
   "scripts": {
-    "test": "for file in test/*.test.mjs; do node \"$file\" || exit 1; done"
+    "check": "node --check index.js && node --check client.js && node --check worker.mjs && node --check lib/apply.js && node --check lib/crypto.js && node --check lib/diff.js && node --check lib/relay.js && node --check lib/snapshot.js",
+    "test": "node --test"
   },
   "license": "MIT",
   "keywords": [
@@ -62,5 +64,8 @@
   },
   "bugs": {
     "url": "https://github.com/FrozMN/dsh-press/issues"
+  },
+  "devDependencies": {
+    "semver": "7.7.3"
   }
 }

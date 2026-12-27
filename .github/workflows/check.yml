@@ -1,0 +1,51 @@
+name: check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+          cache: npm
+      - name: Install development dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check JavaScript syntax
+        run: npm run check
+      - name: Run tests
+        run: npm test
+
+  runtime:
+    name: DSH ${{ matrix.dsh }} runtime smoke
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        dsh:
+          - 0.3.0-rc.5
+          - 0.4.0-rc.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+      - name: Install pnpm for DSH plugin operations
+        run: npm install --global pnpm@10.6.5
+      - name: Install DSH ${{ matrix.dsh }}
+        env:
+          DSH_TARGET: ${{ matrix.dsh }}
+        run: npm install --prefix "$RUNNER_TEMP/dsh-runtime" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund "@deepseek-ai/dsh@$DSH_TARGET"
+      - name: Boot real DSH in an isolated home and query the plugin
+        env:
+          DSH_SMOKE_CLI: ${{ runner.temp }}/dsh-runtime/node_modules/@deepseek-ai/dsh/lib/bin.js
+          DSH_EXPECT_VERSION: ${{ matrix.dsh }}
+        run: node .github/scripts/smoke-dsh.mjs

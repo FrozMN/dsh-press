@@ -2,7 +2,7 @@
 
 dsh-PreSS 是面向 DeepSeek Harness（DSH）的插件工具（npm 包名 `dsh-press`）。当前版本实现**插件清单同步**：用同步密钥在多台设备之间对齐「装了哪些插件、哪些开、哪些关」。Session 互通尚未实现。
 
-> 派生说明：本项目基于 [Wystan68/dsh-plugin-sync](https://github.com/Wystan68/dsh-plugin-sync)（MIT，原作者 Wystan）改写，已适配 DSH 0.3.0-rc.2 及以上版本并独立维护（已在 DSH 0.3.0-rc.4 上验证）。原始版权与许可保留在 [LICENSE](LICENSE)。
+> 派生说明：本项目基于 [Wystan68/dsh-plugin-sync](https://github.com/Wystan68/dsh-plugin-sync)（MIT，原作者 Wystan）改写，由 FrozMN 独立维护。当前 0.1.2 支持 DSH 0.3 与 0.4 系列，已在 DSH 0.3.0-rc.4 和 0.4.0-rc.1 上验证。原始版权与许可保留在 [LICENSE](LICENSE)。
 
 ## 当前支持
 
@@ -14,8 +14,12 @@ dsh-PreSS 是面向 DeepSeek Harness（DSH）的插件工具（npm 包名 `dsh-p
 
 ## 环境要求
 
-- DSH `^0.3.0-rc.2`（已在 `engines.dsh` 声明；0.3.0-rc.4 已验证）
+- DSH `^0.3.0-rc.2 || ^0.4.0-rc.1`（已在 `engines.dsh` 声明；0.3.0-rc.4、0.4.0-rc.1 已验证）
 - Node.js ≥ 20
+
+> 从旧版本升级：如果 DSH 已升级到 0.4.0-rc.1，但插件页把旧版 `dsh-press` 标为不兼容，请更新到 0.1.2 并重启 DSH。旧版声明的 `engines.dsh` 不覆盖 0.4，不是同步数据或凭据损坏。升级不会改变已有同步码、远端快照或本机凭据格式。
+
+> 关于 DSH 0.4：dsh-press 只通过插件管理器读取和调整插件清单，不直接读写 Workspace 存储，因此 0.4 的 Workspace v3 迁移不需要转换 dsh-press 的任何数据。
 
 ## 安装
 
@@ -125,7 +129,8 @@ dsh plugin --profile desktop remove dsh-press
 纯 ESM，无运行时依赖，要求 Node.js ≥ 20。
 
 ```bash
-node --test test/*.test.mjs
+npm run check
+npm test
 ```
 
 结构：
@@ -140,6 +145,20 @@ lib/apply.js    按计划执行安装与开关
 lib/relay.js    中转读写、Worker 部署
 worker.mjs      Cloudflare Worker（中转服务端）
 ```
+
+## DSH 兼容性自动化
+
+- [`check.yml`](.github/workflows/check.yml) 在 Node 24.22.3 运行语法检查和 53 项测试，并在隔离
+  `DSH_HOME` 中真实启动 npm 安装的 DSH `0.3.0-rc.5` 与 `0.4.0-rc.1`，以登录 cookie 请求
+  `/dsh-press/api/state` 验证插件已激活。
+- [`dsh-upstream-watch.yml`](.github/workflows/dsh-upstream-watch.yml) 每六小时检查 npm 的
+  **`latest` dist-tag（稳定通道）**。DSH 目前没有正式 stable 版：`latest=0.3.0-rc.5`，
+  `next=0.4.0-rc.1`；预览版可在 **Run workflow** 选择 `channel=next` 或填写精确 `version`。
+- 目标比 [`.github/dsh-compat.json`](.github/dsh-compat.json) 的已验证集合更新时，工作流会准备
+  `engines.dsh`（仅在需要时追加 `|| ^<target>`）、插件补丁版本和 CHANGELOG 的候选修改，安装该精确
+  DSH 版本并跑完语法、单元、真实启动/鉴权 HTTP 检查，全部通过才推送 `automation/dsh-<target>` 并
+  创建或更新 PR。失败时上传候选补丁 artifact 并创建/评论 issue。`dry_run` 仅验证不提 PR，
+  `force_test` 可强制复测已记录版本；工作流不发布包、不打 release tag。
 
 ## License 与致谢
 
