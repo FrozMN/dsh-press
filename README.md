@@ -152,8 +152,9 @@ worker.mjs      Cloudflare Worker（中转服务端）
   `DSH_HOME` 中真实启动 npm 安装的 DSH `0.3.0-rc.5` 与 `0.4.0-rc.1`，以登录 cookie 请求
   `/dsh-press/api/state` 验证插件已激活。
 - [`dsh-upstream-watch.yml`](.github/workflows/dsh-upstream-watch.yml) 每六小时检查 npm 的
-  **`latest` dist-tag（稳定通道）**。DSH 目前没有正式 stable 版：`latest=0.3.0-rc.5`，
-  `next=0.4.0-rc.1`；预览版可在 **Run workflow** 选择 `channel=next` 或填写精确 `version`。
+  **`latest` dist-tag（稳定通道）**。通道值可能仍是带 `rc` 后缀的版本且会变化，因此只按官方
+  dist-tag 判断、不猜版本名；截至编写时 `latest` 与 `next` 均指向 `0.4.0-rc.1`。预览版也可在
+  **Run workflow** 选择 `channel=next` 或填写精确 `version`。
 - 目标比 [`.github/dsh-compat.json`](.github/dsh-compat.json) 的已验证集合更新时，工作流会准备
   `engines.dsh`（仅在需要时追加 `|| ^<target>`）、插件补丁版本和 CHANGELOG 的候选修改，安装该精确
   DSH 版本并跑完语法、单元、真实启动/鉴权 HTTP 检查，全部通过才推送 `automation/dsh-<target>` 并
