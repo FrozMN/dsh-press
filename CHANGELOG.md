@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.3 — 2027-01-02
+
+Automated DSH compatibility sync for DSH `0.4.0-rc.2`.
+
+### Changed
+
+- The existing `engines.dsh` range (^0.3.0-rc.2 || ^0.4.0-rc.1) already admitted this release.
+- Recorded DSH `0.4.0-rc.2` in `.github/dsh-compat.json` and bumped the plugin patch version for this compatibility release.
+
 ## 0.1.2 — 2026-12-27
 
 ### Fixed
